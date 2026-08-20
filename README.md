@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+🖥️ PC Builder App
+Современный полнофункциональный веб-конфигуратор персональных компьютеров. Приложение позволяет пользователям подбирать совместимые комплектующие, сохранять свои сборки, делиться ими с сообществом и оценивать чужие конфигурации в реальном времени.
+✨ Основные возможности
+🔐 Аутентификация: Безопасный вход и регистрация с использованием NextAuth (Credentials Provider) и JWT.
+🛠️ Интерактивный конфигуратор: Выбор компонентов по категориям (CPU, GPU, RAM, SSD, Motherboard, PSU, Case, Cooler) с учетом совместимости сокетов.
+💾 Управление сборками: Создание новых сборок, редактирование своих и клонирование чужих публичных конфигураций.
+⚡ Real-time лайки: Мгновенное обновление счетчика лайков у всех пользователей на странице без перезагрузки (Server-Sent Events + Optimistic UI).
+📊 Дашборд: Личный кабинет с текущей сборкой и боковой панелью популярных конфигураций.
+🐳 Docker: Контейнеризация базы данных PostgreSQL для быстрого и чистого развертывания.
+🎨 Современный UI: Адаптивный интерфейс на базе Tailwind CSS и компонентов shadcn/ui.
 
-## Getting Started
+🚀 Быстрый старт
+Следуйте этим инструкциям, чтобы запустить проект локально.
 
-First, run the development server:
+1. Предварительные требования
+   Убедитесь, что на вашем компьютере установлены:
+   Node.js (версия 20.x или выше)
+   Docker и Docker Compose
+   Менеджер пакетов npm, yarn, pnpm или bun
 
-```bash
+2. Клонирование репозитория
+   git clone <URL*ВАШЕГО*РЕПОЗИТОРИЯ>
+   cd pcbuilder
+
+3. Установка зависимостей
+   npm install или yarn install / pnpm install
+
+4. Настройка переменных окружения
+   Создайте файл .env в корне проекта и скопируйте в него следующие переменные:
+
+База данных (совпадает с настройками docker-compose.yml)
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/pcbuilder?schema=public"
+
+Секрет для NextAuth (сгенерируйте через: openssl rand -base64 32)
+AUTH_SECRET="your-super-secret-key-here"
+
+5. Запуск базы данных через Docker
+   Запустите контейнер PostgreSQL в фоновом режиме:
+   docker compose up -d
+
+6. Настройка Prisma и заполнение БД
+   Сгенерируйте клиент Prisma, примените схему к базе данных и запустите скрипт заполнения (seed):
+
+Генерация клиента и синхронизация схемы
+
+npx prisma generate
+npx prisma db push
+
+Заполнение базы данных тестовыми компонентами и пользователем
+
+npx tsx prisma/seed.ts
+
+💡 Тестовый аккаунт: После выполнения seed-скрипта вы можете войти под пользователем:
+Email: test@test.com
+Пароль: 123456
+
+7. Запуск сервера разработки
+
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Откройте http://localhost:3000 в вашем браузере.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+📜 Доступные скрипты
+Команда | Описание
+npm run dev| Запуск сервера разработки с горячей перезагрузкой (tsx watch)
+npm run build | Сборка проекта для продакшена (tsc + tsc-alias)
+npm run start | Запуск собранного продакшен-билда
+npx prisma studio | Открытие визуального интерфейса для управления БД
+npx tsx prisma/seed.ts | Повторное заполнение БД тестовыми данными
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+🧩 Особенности реализации
+Оптимистичный UI (Optimistic UI): При нажатии на кнопку лайка интерфейс обновляется мгновенно с помощью хука useOptimistic, не дожидаясь ответа сервера. В случае ошибки состояние автоматически откатывается.
+Server-Sent Events (SSE): Сервер активно рассылает обновления счетчика лайков всем подключенным клиентам через ReadableStream, обеспечивая настоящую синхронизацию в реальном времени без использования тяжелых WebSocket-библиотек.
+Безопасность: Все Server Actions проверяют сессию через auth(). Редактирование чужих сборок реализовано через безопасное клонирование (создание новой записи с userId текущего пользователя), оригинал остается нетронутым.
+Типобезопасность: Строгая типизация TypeScript на всех уровнях: от схемы Prisma до пропсов React-компонентов.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+💡 Советы по использованию этого README:
+Замените <URL*ВАШЕГО*РЕПОЗИТОРИЯ> на реальную ссылку на ваш GitHub/GitLab.
+Если вы используете pnpm или yarn, можете заменить npm в командах на соответствующий менеджер.
